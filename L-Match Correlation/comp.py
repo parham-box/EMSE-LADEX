@@ -37,7 +37,7 @@ def compute_metrics(human_pairs, llm_pairs):
 def process_dataset(keyword):
     results_list = []
 
-    human_dir = f"./Human-Matchings/{keyword}"
+    human_dir = f"./Human-Matchings-Consensus/{keyword}"
     llm_dir = f"./L-Match/{keyword}"
 
     files = sorted(
@@ -108,7 +108,7 @@ final_df = pd.DataFrame([
     {"Dataset": "Paged", **paged_scores}
 ])
 
-final_df.to_csv("./final_scores.csv", index=False)
+final_df.to_csv("./final_scores_consensus.csv", index=False)
 
-print("\nSaved final_scores.csv")
+print("\nSaved final_scores_consensus.csv")
 print("\n--- Done ---")
