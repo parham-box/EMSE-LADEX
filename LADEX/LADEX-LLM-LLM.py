@@ -17,6 +17,7 @@ import importlib
 import sys
 from pathlib import Path
 from openai import OpenAI
+from CsvTransformation import csv_to_plantuml_final, csv_to_uml_xmi
 
 load_dotenv(".env")
 maxInt = sys.maxsize
@@ -275,6 +276,18 @@ def save_metrics(metrics, output_file):
         json.dump(metrics, f, indent=4)
     print(f"Metrics saved to: {metrics_file}")
 
+def generate_puml_and_xmi(csv_output_file):
+    with open(csv_output_file, 'r', encoding='utf-8') as f:
+        csv_text = f.read()
+
+    puml_path = os.path.splitext(csv_output_file)[0] + ".puml"
+    with open(puml_path, 'w', encoding='utf-8') as f:
+        f.write(csv_to_plantuml_final(csv_text))
+
+    xmi_path = os.path.splitext(csv_output_file)[0] + ".xmi"
+    with open(xmi_path, 'w', encoding='utf-8') as f:
+        f.write(csv_to_uml_xmi(csv_text))
+
 def process_description(file_path, output_folder, model_output_folder, dataset, verbose=False):
     start_time = time.time()
     metrics = {
@@ -326,6 +339,7 @@ def process_description(file_path, output_folder, model_output_folder, dataset, 
     final_AD = get_csv_header() + processed_chart
     with open(output_file, "w", encoding="utf-8") as f:
         f.write(final_AD)
+    generate_puml_and_xmi(output_file)
     
     end_time = time.time()
     metrics["total_duration"] = end_time - start_time

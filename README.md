@@ -21,6 +21,14 @@ To run each variant of LADEX, use:
 
 The `LADEX` directory also contains `StructuralConstraintChecking.py`, which is used for algorithmic structural checking in the variants that require it.
 
+Additionally, the `LADEX` directory includes `CsvTransformation.py`. This script transforms the intermediate CSV representation into:
+(1) a standard-compliant **UML 2.5 XMI** serialization of the **MOF-based UML metamodel** validated through Eclipse Papyrus,
+(2) a UML-specific textual notation for human-oriented diagrammatic visualization through **PlantUML**, and
+(3) a visual diagrammatic representation tailored for **Draw.io**.
+The `CsvTransformation.py` script can also be called on its own if you have a CSV available in our described format by running:
+
+`python LADEX/CsvTransformation.py <path_to_input_file>`
+
 ## Complete Prompts
 
 All prompts used for the different steps of the LADEX pipeline and for different variants are provided in `LADEX/prompts.py`. The prompt for `L-Match` is provided in `Evaluation_Code/LLMMatcher.py` .
@@ -41,6 +49,13 @@ All prompts used for the different steps of the LADEX pipeline and for different
 * To run it, modify the `__main__` function in `B-Match.py` and set the directories for both sets of activity diagrams.
 * Ensure that two corresponding diagrams in each directory share the same name so the implementation can correctly match them.
 * B-Match outputs raw evaluations for each file. To summarize results across variants, LLMs, and runs, use `SummarySemanticResults.py` and update its constants to point to the relevant evaluation results.
+
+#### Exact Matching algorithm
+* `E-Match.py` implements an exact match algorithm identical to B-Match with the only difference being instead of similarity based matching it uses exact matching where the strings and node types much match exactly. 
+* To run it, modify the `__main__` function in `E-Match.py` and set the directories for both sets of activity diagrams.
+* Ensure that two corresponding diagrams in each directory share the same name so the implementation can correctly match them.
+* The exact matching algorithm outputs raw evaluations for each file. To summarize results across variants, LLMs, and runs, use `SummarySemanticResultsStrict.py` and update its constants to point to the relevant evaluation results.
+
 #### L-Match
 * `LLMMatcher` implements the L-Match used to generate a matching between the nodes of two activity diagrams.
 * To run it, modify the `__main__` function in `LLMMatcher.py` and set the directories for both sets of activity diagrams, and overload the `call_llm_api` method properly, and update the `set_model` call in main with your prefered LLM.
@@ -52,9 +67,14 @@ All prompts used for the different steps of the LADEX pipeline and for different
 * `CostEvaluation.py` uses the `_metrics.json` file generated for each generated diagram to compute the average number of LLM calls and tokens used.
 * Modify the `__main__` function to select different variants or LLMs.
 
+### Other Utilities
+
+* `SmallPowerAnalysis.py` evaluates our **statistical sensitivity** by computing the observed power for each comparison using **power approximations for non-parametric tests based on Asymptotic Relative Efficiency (ARE)**. It outputs the power analysis in terminal and creates a file with all small effect differences called `RQ2-RQ3-RQ4 Statistical Tests/Small_Effects.csv`.
+* `CountRefinementLoop.py` counts the number of refinement loops executed during generation.
+
 ## Evaluation Results
 
-All evaluation results are located in the `results` directory.
+All evaluation results are located in the `Results` directory.
 
 For each variant of LADEX, generated diagram and evaluation results are provided for both the **PAGED** and **Industry** datasets.
 
@@ -64,6 +84,7 @@ For each variant of LADEX, generated diagram and evaluation results are provided
 * Other results include:
 
   * Overall Semantic correctness and completeness using B-Match `Summary_Integrated.csv`
+  * Overall Semantic correctness and completeness using Exact Matching algorithm `Summary_Integrated_Strict.csv`
   * Overall Semantic correctness and completeness using L-Match `Summary_Integrated_llm_matcher.csv`
   * Overall Structural violations `structural_results.csv`
   * Overall Cost `cost_evaluation.csv`
@@ -77,8 +98,9 @@ The `Dataset` directory contains:
 * For the **Industry** dataset: a subset of anonymized process descriptions and anonymized ground-truth activity diagrams from the Industry dataset.
 
 ## L-Match Correlation
-* This directory contains the five diagrams for each dataset used to find the correlation of L-Match and expert judgment. `Ground-Truth` and `LLM-generated` contain the ground truth and generated diagrams for `PAGED` dataset. `Human-Matchings` and `L-Match`, respectively, contain the matchings between the two diagrams found by a human expert and L-Match for both `PAGED` and Industry dataset.
-* `comp.py` uses standarad recall-precision metrics to compare these results, and stores the output in `final_score.csv`.
+* This directory contains five diagrams for each dataset, used to analyze the correlation between L-Match and expert judgment. `Ground-Truth` and `LLM-generated` contain the ground-truth and generated diagrams for the `PAGED` dataset. `Human-Matchings-1`, `Human-Matchings-2`, `Human-Matchings-Agreement`, `Human-Matchings-Consensus`, and `L-Match` contain, respectively, the matchings identified by two human experts, the agreement between them, the consensus results after resolving disagreements, and the L-Match results for both the `PAGED` and Industry datasets.
+* `expert_agreement.py` contains the code to find the agreement between the two human experts, and stores the output in `expert_agreement.csv`.
+* `comp.py` uses standarad recall-precision metrics to compare these results, and stores the output in `final_scores_consensus.csv`.
 
 
 ## Research Questions (RQ1, RQ2, RQ3, RQ4)
@@ -93,3 +115,5 @@ Results for the research questions are located in the `RQ1`, `RQ2`, `RQ3`, and `
 * `StatisticalTest.py`, which can be configured to perform statistical tests (Wilcoxon paired test and A12) between the results of two variants based on the LLMs used.
 * Results of the statistical tests for all variants used in the respective research question.
 * `bh.py` includes the code for computing the correct p-values using Benjamini-Hochberg correction. `All_Stats_with_BH.csv` files include the corrected p-values for all statistical tests.
+* `power.py` includes the code for computing power evaluations assessing **statistical sensitivity** using **power approximations for non-parametric tests based on Asymptotic Relative Efficiency (ARE)**. `results_with_power.csv` files include the corrected p-values, effect sizes, and the calculated statistical power for each comparison.
+
